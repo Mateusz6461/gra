@@ -1,0 +1,61 @@
+# Bot do Shorts: „W tym mieście każdy ma…”
+
+Bot generuje gotowe filmy pionowe (9:16, ok. 35–50 s) na YouTube Shorts, TikToka i Instagram Reels:
+
+1. **Scenariusz:** Claude API (model Haiku 5.5) pisze nowy odcinek i pilnuje, żeby pomysły się nie powtarzały.
+2. **Obrazy:** FLUX schnell na Replicate, ok. 0,003 $ za obraz (6–8 obrazów na film).
+3. **Lektor:** Edge TTS, darmowy, z polskim głosem.
+4. **Napisy:** po 3 słowa, aktualne słowo podświetlone na żółto.
+5. **Montaż:** FFmpeg, z powolnym zbliżeniem kadrów i opcjonalną muzyką w tle.
+
+Każdy film trafia do osobnego folderu w `output/` razem z plikiem `opis.txt` (tytuł, opis, hashtagi). Przed publikacją go obejrzyj i zatwierdź.
+
+Szacunkowy koszt: **ok. 0,03–0,10 $ za film**.
+
+## Instalacja (jednorazowo)
+
+1. Zainstaluj **Python 3.10+**: https://www.python.org/downloads/ (na Windowsie zaznacz „Add Python to PATH”).
+2. Zainstaluj **FFmpeg**:
+   - Windows: `winget install Gyan.FFmpeg`
+   - macOS: `brew install ffmpeg`
+   - Linux: `sudo apt install ffmpeg`
+3. W folderze projektu uruchom:
+   ```
+   python -m venv .venv
+   .venv\Scripts\activate          (Windows)
+   source .venv/bin/activate       (macOS/Linux)
+   pip install -r requirements.txt
+   ```
+4. Skopiuj plik `.env.example` jako `.env` i wpisz klucze:
+   - `ANTHROPIC_API_KEY`: utwórz go na https://platform.claude.com (płatność osobno od subskrypcji Claude).
+   - `REPLICATE_API_TOKEN`: utwórz go na https://replicate.com.
+5. Opcjonalnie wrzuć muzykę bez praw autorskich (`.mp3`) do `assets/music/`, np. z YouTube Audio Library. Bot losuje jeden utwór na film.
+
+## Użycie
+
+```
+python -m shorts_bot --demo                 # test bez kluczy: zastępcze obrazy, bez głosu
+python -m shorts_bot                        # jeden prawdziwy film
+python -m shorts_bot --count 3              # trzy filmy
+python -m shorts_bot --topic "sny"          # odcinek z podanym motywem
+```
+
+## Ustawienia (.env)
+
+| Zmienna | Domyślnie | Opis |
+|---|---|---|
+| `CLAUDE_MODEL` | `claude-haiku-5-5` | model do scenariuszy |
+| `IMAGE_PROVIDER` | `replicate` | `replicate` albo `placeholder` (obrazki testowe) |
+| `VOICE_PROVIDER` | `edge` | `edge` albo `silent` (cisza, do testów) |
+| `VOICE` | `pl-PL-MarekNeural` | głos lektora, np. `pl-PL-ZofiaNeural` |
+| `VOICE_RATE` | `+8%` | tempo mowy |
+| `SUBTITLE_FONT` | `Arial` | czcionka napisów |
+| `MUSIC_VOLUME` | `0.12` | głośność muzyki w tle |
+
+## Historia
+
+Plik `data/history.json` zapisuje wygenerowane odcinki. Dzięki temu bot nie powtarza pomysłów na miasto.
+
+## Etap 2 (jeszcze nie zrobiony)
+
+Automatyczna publikacja na YouTube, TikToku i Instagramie przez ich oficjalne API.

@@ -36,6 +36,7 @@ Szacunkowy koszt: **ok. 0,03–0,10 $ za film**.
 
 ```
 python -m shorts_bot --demo                 # test bez kluczy: zastępcze obrazy, bez głosu
+python -m shorts_bot --sample               # gotowy scenariusz, prawdziwe obrazy i lektor (bez klucza Claude)
 python -m shorts_bot                        # jeden prawdziwy film
 python -m shorts_bot --count 3              # trzy filmy
 python -m shorts_bot --topic "zegar"        # odcinek z podanym motywem

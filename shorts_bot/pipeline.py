@@ -47,11 +47,11 @@ def scene_durations(script: ShortScript, words: list[Word], total: float) -> lis
     return [max(0.5, e - s) for s, e in zip(starts, ends)]
 
 
-def make_short(cfg: Config, demo: bool = False, topic: str | None = None) -> Path:
+def make_short(cfg: Config, demo: bool = False, topic: str | None = None, sample: bool = False) -> Path:
     history = _load_history(cfg)
 
     print("1/5 Piszę scenariusz…")
-    script = demo_script() if demo else write_script(
+    script = demo_script() if demo or sample else write_script(
         cfg.claude_model, [h["city_rule"] for h in history], topic)
     print(f"    Tytuł: {script.title}")
 

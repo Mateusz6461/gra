@@ -1,6 +1,7 @@
 """Lektor: darmowy Edge TTS (z czasami słów do napisów) albo cisza do testów."""
 
 import asyncio
+import os
 import re
 import subprocess
 from dataclasses import dataclass
@@ -25,7 +26,9 @@ def synthesize(text: str, out_path: Path, provider: str, voice: str, rate: str) 
 async def _edge(text: str, out_path: Path, voice: str, rate: str) -> list[Word]:
     import edge_tts
 
-    communicate = edge_tts.Communicate(text, voice, rate=rate, boundary="WordBoundary")
+    # Obsługa sieci firmowych/serwerów z proxy (zmienna HTTPS_PROXY).
+    proxy = os.getenv("HTTPS_PROXY") or os.getenv("https_proxy") or None
+    communicate = edge_tts.Communicate(text, voice, rate=rate, boundary="WordBoundary", proxy=proxy)
     words: list[Word] = []
     with open(out_path, "wb") as f:
         async for chunk in communicate.stream():

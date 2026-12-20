@@ -16,6 +16,8 @@ def main() -> int:
     parser.add_argument("--topic", help="opcjonalny motyw odcinka, np. 'pamięć' albo 'kolory'")
     parser.add_argument("--demo", action="store_true",
                         help="test bez kluczy i internetu: przykładowy scenariusz, zastępcze obrazy, cisza")
+    parser.add_argument("--sample", action="store_true",
+                        help="przykładowy scenariusz (bez Claude API), ale prawdziwe obrazy i lektor")
     args = parser.parse_args()
 
     if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
@@ -28,7 +30,7 @@ def main() -> int:
         if args.count > 1:
             print(f"\n=== Film {i + 1}/{args.count} ===")
         try:
-            make_short(cfg, demo=args.demo, topic=args.topic)
+            make_short(cfg, demo=args.demo, topic=args.topic, sample=args.sample)
         except Exception as exc:  # jeden nieudany film nie zatrzymuje pozostałych
             failed += 1
             print(f"Błąd: {exc}")

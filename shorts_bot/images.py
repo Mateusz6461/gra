@@ -1,21 +1,17 @@
 """Obrazy do scen: Replicate (FLUX schnell) albo lokalne obrazki zastępcze do testów."""
 
 import random
+import textwrap
 from pathlib import Path
 
 import requests
 from PIL import Image, ImageDraw, ImageFont
 
-STYLE_SUFFIX = (
-    ", cinematic still, dark moody lighting, dramatic shadows, highly detailed, "
-    "vertical composition, no text, no letters, no watermark"
-)
-
 REPLICATE_URL = "https://api.replicate.com/v1/models/black-forest-labs/flux-schnell/predictions"
 
 
 def generate_images(prompts: list[str], out_dir: Path, provider: str, token: str,
-                    width: int, height: int) -> list[Path]:
+                    style: str, width: int, height: int) -> list[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     # Wspólny seed dla całego filmu daje bardziej spójny styl kadrów.
     seed = random.randint(1, 2**31 - 1)
@@ -23,9 +19,9 @@ def generate_images(prompts: list[str], out_dir: Path, provider: str, token: str
     for i, prompt in enumerate(prompts, start=1):
         path = out_dir / f"scene_{i:02d}.png"
         if provider == "replicate":
-            _replicate(prompt + STYLE_SUFFIX, path, token, seed)
+            _replicate(f"{prompt}. {style}", path, token, seed)
         elif provider == "placeholder":
-            _placeholder(f"Scena {i}", path, width, height, seed + i)
+            _placeholder(f"Scena {i}", prompt, path, width, height, seed + i)
         else:
             raise ValueError(f"Nieznany IMAGE_PROVIDER: {provider}")
         paths.append(path)
@@ -58,10 +54,11 @@ def _replicate(prompt: str, path: Path, token: str, seed: int) -> None:
     path.write_bytes(img.content)
 
 
-def _placeholder(label: str, path: Path, width: int, height: int, seed: int) -> None:
+def _placeholder(label: str, prompt: str, path: Path, width: int, height: int, seed: int) -> None:
+    """Nocny gradient z numerem sceny i opisem kadru, który wygenerowałby model."""
     rng = random.Random(seed)
-    top = tuple(rng.randint(10, 60) for _ in range(3))
-    bottom = tuple(rng.randint(60, 140) for _ in range(3))
+    top = (rng.randint(5, 20), rng.randint(5, 25), rng.randint(30, 60))
+    bottom = (rng.randint(60, 120), rng.randint(10, 40), rng.randint(20, 60))
     img = Image.new("RGB", (width, height))
     draw = ImageDraw.Draw(img)
     for y in range(height):
@@ -70,7 +67,11 @@ def _placeholder(label: str, path: Path, width: int, height: int, seed: int) -> 
                   fill=tuple(int(a + (b - a) * t) for a, b in zip(top, bottom)))
     try:
         font = ImageFont.truetype("DejaVuSans-Bold.ttf", 90)
+        small = ImageFont.truetype("DejaVuSans.ttf", 40)
     except OSError:
-        font = ImageFont.load_default()
-    draw.text((width / 2, height * 0.3), label, fill="white", font=font, anchor="mm")
+        font = small = ImageFont.load_default()
+    draw.text((width / 2, height * 0.18), label, fill="white", font=font, anchor="mm")
+    lines = textwrap.wrap(prompt, 38)[:8]
+    draw.multiline_text((width / 2, height * 0.28), "\n".join(lines), fill=(200, 200, 220),
+                        font=small, anchor="ma", align="center", spacing=12)
     img.save(path)

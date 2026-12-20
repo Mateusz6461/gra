@@ -1,5 +1,6 @@
 """Montaż filmu 9:16 w FFmpeg: obrazy z powolnym zbliżeniem, lektor, muzyka i napisy."""
 
+import os
 import random
 import subprocess
 from pathlib import Path
@@ -22,7 +23,7 @@ def audio_duration(path: Path) -> float:
 
 
 def render(work_dir: Path, images: list[Path], durations: list[float], voice: Path,
-           subs: Path, out_path: Path, music_dir: Path, music_volume: float,
+           subs: Path, out_path: Path, music_dir: Path, fonts_dir: Path, music_volume: float,
            width: int, height: int, fps: int) -> None:
     """Wszystkie ścieżki podajemy względem work_dir (cwd FFmpeg), bo filtr napisów
     źle znosi ścieżki z dwukropkiem, np. C:\\ na Windowsie."""
@@ -56,8 +57,10 @@ def render(work_dir: Path, images: list[Path], durations: list[float], voice: Pa
     else:
         audio_filter = "[1:a]anull[a]"
 
+    # Ścieżka względna do czcionek: bez dwukropka z litery dysku, którego filtr nie lubi.
+    fonts = os.path.relpath(fonts_dir, work_dir).replace("\\", "/")
     _run([*inputs,
-          "-filter_complex", f"[0:v]ass={subs.name}[v];{audio_filter}",
+          "-filter_complex", f"[0:v]ass={subs.name}:fontsdir={fonts}[v];{audio_filter}",
           "-map", "[v]", "-map", "[a]",
           "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
           "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-shortest",

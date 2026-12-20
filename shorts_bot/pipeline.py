@@ -61,7 +61,7 @@ def make_short(cfg: Config, demo: bool = False, topic: str | None = None) -> Pat
 
     print(f"2/5 Generuję {len(script.scenes)} obrazów ({cfg.image_provider})…")
     images = generate_images([s.image_prompt for s in script.scenes], work, cfg.image_provider,
-                             cfg.replicate_token, cfg.width, cfg.height)
+                             cfg.replicate_token, cfg.image_style, cfg.width, cfg.height)
 
     print(f"3/5 Nagrywam lektora ({cfg.voice_provider})…")
     voice_path = work / "voice.mp3"
@@ -70,12 +70,12 @@ def make_short(cfg: Config, demo: bool = False, topic: str | None = None) -> Pat
 
     print("4/5 Tworzę napisy…")
     subs_path = work / "subs.ass"
-    write_ass(words, subs_path, cfg.subtitle_font, cfg.width, cfg.height)
+    write_ass(words, subs_path, cfg.subtitle_font, cfg.width, cfg.height, cfg.subtitle_mode)
 
     print("5/5 Montuję wideo…")
     video_path = work / "video.mp4"
     render(work, images, scene_durations(script, words, total), voice_path, subs_path,
-           video_path, cfg.music_dir, cfg.music_volume, cfg.width, cfg.height, cfg.fps)
+           video_path, cfg.music_dir, cfg.fonts_dir, cfg.music_volume, cfg.width, cfg.height, cfg.fps)
 
     for tmp in list(work.glob("clip_*.mp4")) + [work / "slides.mp4", work / "clips.txt"]:
         tmp.unlink(missing_ok=True)

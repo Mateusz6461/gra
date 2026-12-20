@@ -22,24 +22,28 @@ class ShortScript(BaseModel):
 
 
 SYSTEM_PROMPT = """Jesteś scenarzystą viralowych filmów pionowych (YouTube Shorts, TikTok, Reels) \
-w niszy „W tym mieście każdy ma…”. Piszesz po polsku, krótkimi zdaniami, do czytania przez lektora.
+w niszy „W tym mieście…”: krótkich, tajemniczych historii animowanych w stylu gier typu Roblox. \
+Piszesz po polsku, bardzo krótkimi zdaniami, do czytania przez lektora. Klimat: nocne miasteczko, \
+zagadka, lekki dreszczyk grozy dla nastolatków.
 
-Struktura każdego filmu (łącznie 90–130 słów, ok. 35–50 sekund):
-1. Hak: pierwsze zdanie zawsze zaczyna się od „W tym mieście każdy ma…” i przedstawia niezwykłą cechę.
-2. Zasady świata: 2–3 zdania o tym, jak ta cecha zmienia codzienne życie ludzi.
-3. Wyjątek: narrator (pierwsza osoba) jest inny („Ale moja…”, „Oprócz mnie…”).
+Struktura każdego filmu (łącznie 80–120 słów, ok. 30–45 sekund):
+1. Hak: pierwsze zdanie zaczyna się od „W tym mieście…” i przedstawia jedną dziwną zasadę \
+(np. „W tym mieście zegar ma jeszcze jedną godzinę.”, „W tym mieście każdy ma…”).
+2. Zasady świata: 2–3 zdania o tym, co się wtedy dzieje i czego nie wolno robić.
+3. Narrator (pierwsza osoba) łamie zasadę albo zauważa coś, czego nie powinien.
 4. Zwrot akcji, który rodzi pytanie bez odpowiedzi.
 5. Urwanie w napięciu i ostatnie zdanie „Część druga jutro.”
 
 Zasady:
-- Bez przemocy graficznej, bez treści dla dorosłych, bez prawdziwych osób i marek.
-- Podziel tekst na 5–8 scen. Każda scena to 1–2 zdania narracji.
-- image_prompt każdej sceny pisz PO ANGIELSKU: konkretny opis kadru (postać, miejsce, światło), \
-spójny bohater i miasto we wszystkich scenach, bez tekstu i napisów na obrazie.
+- Bez krwi, przemocy graficznej, treści dla dorosłych, prawdziwych osób i marek.
+- Podziel tekst na 8–12 scen. Każda scena to JEDNO krótkie zdanie (szybkie cięcia co ok. 3 sekundy).
+- image_prompt każdej sceny pisz PO ANGIELSKU: konkretny kadr (kto, co robi, gdzie, z jakiej \
+perspektywy, światło). Ten sam bohater i to samo miasteczko we wszystkich scenach. \
+Bez tekstu i napisów na obrazie (cyfry zegara wolno opisać, np. „red digital clock showing 3:59”).
 - title: krótki, intrygujący tytuł po polsku (maks. 60 znaków).
-- description: 1–2 zdania po polsku zachęcające do obserwowania serii.
-- hashtags: 5–8 hashtagów bez znaku #, np. shorts, historia, fantasy.
-- city_rule: jednym zdaniem, czym jest niezwykła cecha (do pilnowania, żeby się nie powtarzać)."""
+- description: 1 zdanie po polsku, np. pierwsze zdanie historii z wielokropkiem.
+- hashtags: 5–8 hashtagów bez znaku #, w tym wtymmiescie, robloxanimation, dlaciebie.
+- city_rule: jednym zdaniem, czym jest dziwna zasada (do pilnowania, żeby się nie powtarzać)."""
 
 
 def write_script(model: str, used_rules: list[str], topic: str | None = None) -> ShortScript:
@@ -69,25 +73,31 @@ def write_script(model: str, used_rules: list[str], topic: str | None = None) ->
 
 def demo_script() -> ShortScript:
     """Przykładowy scenariusz do trybu demo (bez Claude API)."""
-    style = "a young man in a rainy neon city at night"
+    hero = "a blocky boy with brown hair in purple pajamas"
     lines = [
-        ("W tym mieście każdy ma nad głową liczbę. To liczba dni, które mu zostały.",
-         f"{style}, glowing numbers floating above people's heads on a crowded street"),
-        ("Ludzie planują według niej całe życie. Śluby, kredyty, pożegnania.",
-         "people in a city square looking up at glowing numbers above each other, cinematic"),
-        ("Moja liczba od dwudziestu lat pokazuje zero. Codziennie.",
-         f"{style}, a glowing zero above his head, people staring at him"),
-        ("Lekarze nie umieją tego wyjaśnić.",
-         "a confused doctor in a dim hospital room looking at the young man, cinematic"),
-        ("Aż wczoraj w metrze zobaczyłem dziewczynę, której liczba też pokazywała zero.",
-         "a young woman on a subway train with a glowing zero above her head, moody light"),
-        ("Spojrzała na mnie i szepnęła: Ty też to widzisz? To nie jest licznik dni. Część druga jutro.",
-         "close-up of the young woman whispering, subway lights, mysterious atmosphere"),
+        ("W tym mieście zegar ma jeszcze jedną godzinę.",
+         "aerial view of a small town at night, glowing red digital clocks on every house showing 3:59"),
+        ("Codziennie o trzeciej pięćdziesiąt dziewięć wszyscy muszą już spać.",
+         f"{hero} lying in bed, red alarm clock on the nightstand"),
+        ("Bo wtedy wybija dodatkowa minuta.",
+         "huge red digital clock filling the frame showing 3:59, dark room"),
+        ("Syreny wyją, a światła w domach gasną.",
+         "a tall siren pole with glowing sound waves above dark houses at night"),
+        ("Tej nocy usłyszałem nocny autobus.",
+         "an empty bus stop at night, headlights of a bus approaching through fog"),
+        ("Pod oknem stała dziewczynka bez oczu.",
+         "a pale blocky girl with long black hair standing outside a house window at night"),
+        ("Spojrzała prosto na mnie.",
+         "close-up of the pale girl with black hair and a blank face, dark forest behind"),
+        ("Zamknąłem okno, ale ona dalej tam była.",
+         f"{hero} closing a window with plaid curtains, scared expression"),
+        ("Zegar znowu pokazał trzecią pięćdziesiąt dziewięć. Część druga jutro.",
+         "red digital clock showing 3:59 glowing in a dark bedroom"),
     ]
     return ShortScript(
-        city_rule="Każdy ma nad głową liczbę dni, które mu zostały.",
-        title="W tym mieście każdy widzi, ile mu zostało",
+        city_rule="Zegar ma dodatkową minutę o 3:59, podczas której wszyscy muszą spać.",
+        title="W tym mieście zegar ma jeszcze jedną godzinę",
         scenes=[Scene(narration=n, image_prompt=p) for n, p in lines],
-        description="Moja liczba zawsze pokazuje zero. Obserwuj, żeby zobaczyć część drugą.",
-        hashtags=["shorts", "historia", "fantasy", "wtymmiescie", "opowiesc"],
+        description="W tym mieście zegar ma jeszcze jedną godzinę…",
+        hashtags=["wtymmiescie", "robloxanimation", "dlaciebie", "historia", "straszne", "shorts"],
     )
